@@ -1,143 +1,28 @@
-Spring Boot REST API для управления пользователями с ролевой моделью доступа и системой безопасности.
-Проект реализует регистрацию, авторизацию, смену пароля, редактирование профиля, создание пользователей администратором, блокировку и удаление пользователей, а также распределение доступа по ролям.
+Spring Boot REST API for user management with role-based access control and security. The project implements user registration, authentication, password change, profile editing, user creation by an administrator, user blocking and deletion, as well as access distribution based on roles.
 
-Технологии
+The project is built using Java Spring Boot on the backend with Spring Security for authentication and authorization. Spring Data JPA (Hibernate) is used as the ORM framework. The application supports PostgreSQL and MySQL databases, which can be configured as needed. Docker and Docker Compose are used for containerization, Postman is used for API testing, and Git with GitHub is used for version control.
 
-Backend: Java Spring Boot
-Безопасность: Spring Security
-ORM: Spring Data JPA (Hibernate)
-База данных: PostgreSQL / MySQL (настраивается)
-Контейнеризация: Docker, Docker Compose
-Тестирование API: Postman
-Контроль версий: Git, GitHub
+The application follows a classic layered architecture: Controller → Service → Repository → Database. Controllers handle HTTP requests and return responses to the client, services contain the business logic, and repositories provide data access using Spring Data JPA.
 
-Архитектура проекта
+The core entities of the system are User and Permission. The User entity represents a system user and implements UserDetails. The Permission entity represents a user role and implements GrantedAuthority. The relationship between User and Permission is implemented as a many-to-many association through the users_permissions table, allowing a user to have multiple roles.
 
-Проект построен по классической многоуровневой архитектуре:
+To run the project, the repository must be cloned from GitHub and the database connection must be configured in application.properties or application.yml by specifying the database URL, username, and password. The project can be built using Maven or Gradle and then started as a JAR file. After startup, the application is available at http://localhost:8080
+.
 
-Controller → Service → Repository → Database
+The project also supports running via Docker. Containers can be built and started using Docker Compose, stopped when no longer needed, and logs can be viewed through standard Docker commands.
 
-Controllers отвечают за обработку HTTP-запросов и возврат ответов клиенту.
-Services содержат бизнес-логику приложения.
-Repositories реализуют доступ к базе данных с использованием Spring Data JPA.
+Database schema management is handled through automatic updates using Hibernate with the spring.jpa.hibernate.ddl-auto=update setting, which creates and updates tables at application startup. If required, the project can be extended to use Flyway or Liquibase for database migrations.
 
-Основные сущности:
-User — пользователь системы, реализует UserDetails
-Permission — роль пользователя, реализует GrantedAuthority
+The API provides endpoints for authentication, user operations, administrative functions, and manager-specific access. Authentication endpoints include user registration and login. Users can retrieve and update their profile information and change their password. Administrators can create users, block and unblock them, assign roles, and delete users. Manager-specific endpoints are accessible only to users with the ROLE_MANAGER role.
 
-Связь между User и Permission реализована как Many-to-Many через таблицу users_permissions, что позволяет назначать пользователю несколько ролей.
+The role model includes ROLE_USER as a basic user role, ROLE_MANAGER for access to manager functionality, and ROLE_ADMIN for full user management access. Access to API endpoints is restricted using the @PreAuthorize annotation.
 
-Запуск проекта
+Postman is used to test the API, with requests executed using Basic Authentication. Authorization is performed by sending a Base64-encoded email and password in the Authorization header. The Postman collection includes requests for user registration, authentication, retrieving the current user, changing passwords, updating profiles, creating users as an administrator, blocking and unblocking users, and verifying role-based access.
 
-Клонирование репозитория
+The project is implemented in accordance with REST principles, separation of concerns, and security best practices. The layered code structure simplifies maintenance and future extension. The project is ready for demonstration and defense and can also serve as a solid foundation for a real-world backend application.
 
-git clone https://github.com/MegaZhaba/finalProjectSoft.git
+Contacts
 
-cd finalProjectSoft
-
-Настройка базы данных
-
-В application.properties или application.yml необходимо указать параметры подключения к БД:
-
-spring.datasource.url=jdbc:postgresql://localhost:5432/your_db
-spring.datasource.username=YOUR_USERNAME
-spring.datasource.password=YOUR_PASSWORD
-spring.jpa.hibernate.ddl-auto=update
-
-Сборка проекта
-
-Если используется Maven:
-
-mvn clean package -DskipTests
-
-Если используется Gradle:
-
-./gradlew clean bootJar
-
-Запуск приложения
-
-java -jar build/libs/*.jar
-
-Приложение будет доступно по адресу:
-http://localhost:8080
-
-Docker
-
-Проект поддерживает запуск через Docker.
-
-Для сборки и запуска контейнеров выполните:
-
-docker compose up --build
-
-Для остановки:
-
-docker compose down
-
-Для просмотра логов:
-
-docker compose logs -f
-
-Миграции базы данных
-
-В проекте используется автоматическое обновление схемы базы данных через Hibernate (spring.jpa.hibernate.ddl-auto=update).
-При запуске приложения таблицы создаются автоматически.
-При необходимости проект может быть расширен с использованием Flyway или Liquibase.
-
-API эндпоинты
-
-Аутентификация:
-POST /api/auth/register — регистрация пользователя
-POST /api/auth/login — авторизация пользователя
-
-Пользователь:
-GET /api/users/me — информация о текущем пользователе
-PUT /api/users/me — обновление профиля
-POST /api/users/me/password — смена пароля
-
-Администратор:
-POST /api/admin/users — создание пользователя администратором
-PATCH /api/admin/users/{id}/block — блокировка пользователя
-PATCH /api/admin/users/{id}/unblock — разблокировка пользователя
-PUT /api/admin/users/{id}/roles — назначение ролей
-DELETE /api/admin/users/{id} — удаление пользователя
-
-Менеджер:
-GET /api/manager/dashboard — доступ только для ROLE_MANAGER
-
-Ролевая модель
-
-ROLE_USER — базовый пользователь
-ROLE_MANAGER — доступ к менеджерским функциям
-ROLE_ADMIN — полный доступ к управлению пользователями
-
-Доступ к API ограничен с использованием аннотаций @PreAuthorize.
-
-Postman
-
-Для тестирования API используется Postman.
-Запросы выполняются с использованием Basic Authentication.
-
-Пример авторизации:
-Authorization: Basic base64(email:password)
-
-Postman-коллекция содержит запросы:
-регистрация пользователя
-авторизация
-получение текущего пользователя
-смена пароля
-обновление профиля
-создание пользователя администратором
-блокировка и разблокировка
-проверка доступа по ролям
-
-О проекте
-
-Проект реализован с соблюдением принципов REST, разделения ответственности и безопасности.
-Код организован по слоям, что упрощает поддержку и расширение системы.
-Проект готов к демонстрации и защите, а также может быть использован как основа для реального backend-приложения.
-
-Контакты
-
-Автор: Ислам Узаков
-Проект: FinalProjectSoft
+Author: Islam Uzakov
+Project: FinalProjectSoft
 GitHub: https://github.com/MegaZhaba/finalProjectSoft
