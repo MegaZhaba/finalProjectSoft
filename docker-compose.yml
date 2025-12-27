@@ -1,0 +1,22 @@
+version: '3.1'
+
+services:
+  main-db:
+    image: postgres
+    container_name: main-database-container
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=32305I32010uz
+      - POSTGRES_DB=liquibase_db
+    ports:
+      - "2345:5432"
+
+  test-db:
+    image: postgres
+    container_name: test-database-container
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=32305I32010uz
+      - POSTGRES_DB=liquibase_db
+    ports:
+      - "2346:5432"
